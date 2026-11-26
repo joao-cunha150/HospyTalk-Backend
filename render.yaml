@@ -26,5 +26,7 @@ services:
         sync: false
       - key: FRONTEND_URL       # mesmo endereço do frontend (link "Voltar ao sistema" do Swagger)
         sync: false
-      - key: DATABASE_URL       # string de conexão PostgreSQL (com sslmode=require): o Render pergunta o valor, não fica no repositório
+      - key: DATABASE_URL       # string de conexão PostgreSQL: o Render pergunta o valor, não fica no repositório
+        sync: false
+      - key: DATABASE_CA_CERT   # certificado CA do banco (Aiven: "CA certificate"), colado inteiro, para validar o TLS
         sync: false

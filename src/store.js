@@ -12,12 +12,34 @@ let cache = null; // modo PostgreSQL: documento atual (texto JSON)
 let pool = null, pending = null, writing = false, lastError = null, version = 0;
 const waiters = [];
 
+// Certificado CA do banco (ex.: ca.pem da Aiven), em ordem de prioridade: DATABASE_CA_CERT (texto PEM; "\n" literal é aceito),
+// DATABASE_CA_CERT_BASE64 (PEM em base64) ou DATABASE_CA_CERT_FILE (caminho, ex.: Secret File do Render em /etc/secrets/ca.pem).
+function loadCa() {
+  const e = process.env;
+  if (e.DATABASE_CA_CERT) return e.DATABASE_CA_CERT.replace(/\\n/g, "\n");
+  if (e.DATABASE_CA_CERT_BASE64) return Buffer.from(e.DATABASE_CA_CERT_BASE64, "base64").toString("utf8");
+  if (e.DATABASE_CA_CERT_FILE) return fs.readFileSync(e.DATABASE_CA_CERT_FILE, "utf8");
+  return null;
+}
+
 function makePool() {
   const { Pool } = require("pg");
   const local = /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(DB_URL);
-  // Bancos hospedados (Neon, Supabase, Render) exigem TLS. DATABASE_SSL=0 desliga (só para bancos locais).
-  const ssl = process.env.DATABASE_SSL === "0" || local ? false : { rejectUnauthorized: process.env.DATABASE_SSL_STRICT === "1" };
-  const p = new Pool({ connectionString: DB_URL, max: 3, ssl, connectionTimeoutMillis: 15000, idleTimeoutMillis: 30000 });
+  // O pg lê sslmode=... da URL e isso SOBRESCREVE a opção ssl (sslmode=require vira verificação total e falha com CA própria).
+  // Por isso os parâmetros de SSL saem da URL e o TLS é configurado só aqui.
+  const url = DB_URL.replace(/([?&])(sslmode|sslrootcert|sslcert|sslkey|uselibpqcompat|ssl)=[^&]*&?/gi, "$1").replace(/[?&]$/, "");
+  let ssl;
+  if (process.env.DATABASE_SSL === "0" || local) ssl = false; // só para PostgreSQL local sem TLS
+  else {
+    const ca = loadCa();
+    if (ca) ssl = { ca, rejectUnauthorized: true };            // recomendado: valida o certificado do servidor com o CA do provedor
+    else {
+      if (process.env.DATABASE_SSL_STRICT === "1") throw new Error("DATABASE_SSL_STRICT=1 exige o CA do banco (DATABASE_CA_CERT, DATABASE_CA_CERT_BASE64 ou DATABASE_CA_CERT_FILE).");
+      ssl = { rejectUnauthorized: false };                     // criptografa, mas não valida o certificado
+      console.warn("PostgreSQL: conexão criptografada SEM validar o certificado. Configure DATABASE_CA_CERT para validar.");
+    }
+  }
+  const p = new Pool({ connectionString: url, max: 3, ssl, connectionTimeoutMillis: 15000, idleTimeoutMillis: 30000 });
   p.on("error", (e) => console.error("Conexão ociosa com o PostgreSQL falhou:", e.message)); // não derruba o processo
   return p;
 }
