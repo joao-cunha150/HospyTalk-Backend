@@ -7,7 +7,7 @@ API, autenticação, regras de negócio e armazenamento do **HospyTalk** (Sistem
 A interface está em outro repositório: **HospyTalk-Frontend**. Este repositório é **só a API** (e a documentação Swagger).
 
 ## Instalação e banco de dados
-Requer Node.js 18+. Não há dependências npm (`npm install` é opcional) nem banco externo: os dados ficam em `data.json`, criado automaticamente na primeira execução com dados fictícios. O modelo relacional de referência está em `database/schema.sql`. Variáveis de ambiente: copie `.env.example` como guia (o servidor lê o ambiente do sistema; nunca versione o `.env`).
+Requer Node.js 18+. A única dependência é `pg` (`npm install`), usada só com `DATABASE_URL`. Sem ela, os dados ficam em `data.json`, criado automaticamente na primeira execução com dados fictícios. Com `DATABASE_URL` (PostgreSQL), os dados ficam no banco (tabela `app_state`, criada automaticamente) e sobrevivem a reinícios e deploys. O modelo relacional de referência está em `database/schema.sql`. Variáveis de ambiente: copie `.env.example` como guia (o servidor lê o ambiente do sistema; nunca versione o `.env`).
 
 ## Executar
 ```powershell
@@ -64,7 +64,7 @@ Sem `JWT_SECRET`, o servidor gera um `.jwt_secret` local na raiz (ignorado pelo 
 ## Publicar no Render (plano gratuito)
 `render.yaml` cria o Web Service (health check em `/health`). Informe `SEED_PASSWORD`, `CORS_ORIGINS` e `FRONTEND_URL` (endereço do frontend publicado); `JWT_SECRET` é gerado e `TRUST_PROXY=1` já vem configurado.
 
-> **Limitação:** o disco do plano gratuito é **efêmero**. Reinício, suspensão por inatividade e novo deploy apagam `data.json`, recriado com dados fictícios. Uso real exige disco persistente ou banco de dados.
+> **Limitação:** o disco do plano gratuito é **efêmero**. Reinício, suspensão por inatividade e novo deploy apagam `data.json`, recriado com dados fictícios. Para persistir, defina `DATABASE_URL` com um PostgreSQL (ex.: Neon ou Supabase, plano gratuito).
 
 ## Limitações
 Armazenamento em arquivo JSON (uma instância); NPS derivado da nota 1–10; sem afirmação de conformidade integral com a LGPD (exige avaliação jurídica); expedientes, retenção de dados e textos jurídicos dependem de confirmação do hospital.

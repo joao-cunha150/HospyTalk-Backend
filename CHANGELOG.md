@@ -1,5 +1,11 @@
 # Changelog
 
+## Persistência em PostgreSQL e preparação para produção no Render
+- **Nova camada de armazenamento (`src/store.js`):** com `DATABASE_URL`, o PostgreSQL passa a ser a fonte da verdade. Na inicialização o servidor cria a tabela `app_state` (se não existir), carrega o documento do banco para a memória e só então começa a atender; com o banco vazio, grava o `data.json` existente ou os dados de demonstração, sob trava de transação para evitar semeadura dupla. As gravações atualizam a memória na hora e vão ao banco em fila serializada (a última versão vence), com nova tentativa e espera progressiva em caso de falha, e são concluídas antes do desligamento (SIGTERM/SIGINT). Falha de conexão na inicialização encerra o processo com mensagem clara.
+- Sem `DATABASE_URL` nada muda: continua o `data.json` com gravação atômica (modo local e de demonstração). `npm start` segue sendo `node server.js`.
+- `/health` e a raiz da API informam o modo de armazenamento (`file` ou `postgres`).
+- `render.yaml` inclui `DATABASE_URL` (`sync: false`, informada no painel do Render); `.env.example` documenta `DATABASE_URL`, `DATABASE_SSL` e `DATABASE_SSL_STRICT`. Nova dependência: `pg`.
+
 ## 1.5.0 — HospyTalk: identidade FHDOD, perguntas por perfil, Ouvidoria completa e relatórios em PDF/Excel
 **Atualização (perguntas e Swagger)**
 - **Pergunta geral protegida:** obrigatória, de 1 a 10 e sempre a última em todos os setores. Ninguém a remove, desativa ou torna opcional: o servidor força esses campos, a migração corrige dados antigos e respostas sem a geral (ou fora de 1–10) são recusadas com 400. Saiu o campo "Pergunta ativa" da tela.

@@ -1,7 +1,8 @@
 # Blueprint do Render (plano gratuito) para o BACKEND do HospyTalk: New > Blueprint, apontando para este repositório.
 # O frontend fica em outro repositório (HospyTalk-Frontend), publicado como Static Site.
-# ATENÇÃO: o disco do plano gratuito é EFÊMERO. Ao reiniciar, dormir ou fazer novo deploy, data.json é apagado e recriado
-# com os dados fictícios de demonstração (as avaliações coletadas na instância são perdidas). Serve para a apresentação.
+# PERSISTÊNCIA: configure DATABASE_URL (PostgreSQL) no painel do Render. Com ela, os dados ficam no banco e sobrevivem a
+# reinícios e deploys. Sem ela, o servidor usa data.json, cujo disco no plano gratuito do Render é EFÊMERO: ao reiniciar,
+# dormir ou fazer novo deploy os dados voltam à demonstração (as avaliações coletadas são perdidas).
 services:
   - type: web
     name: hospytalk-backend
@@ -24,4 +25,6 @@ services:
       - key: CORS_ORIGINS       # endereço do frontend publicado, ex.: https://hospytalk-frontend.onrender.com
         sync: false
       - key: FRONTEND_URL       # mesmo endereço do frontend (link "Voltar ao sistema" do Swagger)
+        sync: false
+      - key: DATABASE_URL       # string de conexão PostgreSQL (com sslmode=require): o Render pergunta o valor, não fica no repositório
         sync: false

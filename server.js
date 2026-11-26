@@ -8,16 +8,19 @@ const report = require("./src/report");
 const { buildSpec } = require("./src/openapi");
 const Q = require("./src/questions");
 const { buildXlsx } = require("./src/xlsx");
-const DB = process.env.DATA_FILE || path.join(__dirname, "data.json");
-if (!fs.existsSync(DB)) require("./seed");
-const read = () => JSON.parse(fs.readFileSync(DB, "utf8"));
-// Gravação segura: escreve num arquivo temporário e troca por renomeação (nunca deixa o JSON pela metade).
+// Persistência em src/store.js: arquivo JSON (padrão) ou PostgreSQL quando DATABASE_URL está definida.
+// Com PostgreSQL os dados são carregados do banco antes de o servidor subir (npm start continua sendo "node server.js").
 // O Node processa as requisições em uma única thread e read/save são síncronos, portanto não há gravações simultâneas.
-const save = (x) => {
-  const tmp = DB + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(x, null, 2));
-  fs.renameSync(tmp, DB);
-};
+const store = require("./src/store");
+if (!store.ready) {
+  store.ready = true;
+  store.init()
+    .then(() => { delete require.cache[__filename]; require(__filename); })
+    .catch((e) => { console.error("Falha ao iniciar o armazenamento:", e.message); process.exit(1); });
+  return;
+}
+const read = store.read, save = store.save;
+for (const sig of ["SIGTERM", "SIGINT"]) process.once(sig, () => store.flush().then(() => process.exit(0)));
 {
   let d = read(),
     g = d.survey.general;
@@ -74,7 +77,7 @@ const SERVE_FRONTEND = process.env.SERVE_FRONTEND !== "0" && fs.existsSync(path.
 const FRONTEND_URL = (process.env.FRONTEND_URL || "").trim().replace(/\/+$/, "");
 const API_DOCS_DIR = path.join(__dirname, "public", "api-docs"); // Swagger UI faz parte do backend
 const PKG = (() => { for (const f of [path.join(__dirname, "package.json"), path.join(__dirname, "..", "package.json")]) try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch {} return {}; })();
-const apiInfo = () => ({ app: "HospyTalk API", status: "ok", version: PKG.version || "", docs: "/api-docs" });
+const apiInfo = () => ({ app: "HospyTalk API", status: "ok", version: PKG.version || "", docs: "/api-docs", storage: store.status().mode });
 const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json", ".txt": "text/plain; charset=utf-8" };
 const ATTENDANCE_TYPES = ["Urgência e emergência", "Consulta ou ambulatório", "Internação", "Exame ou diagnóstico", "Cirurgia ou procedimento", "Maternidade", "Outro"];
 const MANIFESTATION_TYPES = ["reclamacao", "elogio", "sugestao", "solicitacao"];
