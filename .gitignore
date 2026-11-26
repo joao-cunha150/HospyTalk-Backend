@@ -1,0 +1,12 @@
+node_modules/
+.env
+data.json
+.jwt_secret
+coverage/
+*.tmp
+.env.*
+!.env.example
+*.log
+*.bak
+.DS_Store
+Thumbs.db

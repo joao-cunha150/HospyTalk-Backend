@@ -1,0 +1,15 @@
+{
+  "name": "hospytalk-backend",
+  "version": "1.5.0",
+  "description": "HospyTalk - API e regras de negócio (Node.js puro, armazenamento JSON) - projeto acadêmico, Fundação Hospitalar Dr. Oswaldo Diesel",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/*.test.js",
+    "seed": "node seed.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

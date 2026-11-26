@@ -1,0 +1,11 @@
+/* Moldura da documentação no padrão visual HospyTalk (vermelho FHDOD, branco, cinza, grafite). */
+body{margin:0;background:#F4F5F7;font-family:"Segoe UI",Inter,Roboto,-apple-system,Arial,sans-serif}
+.hp-docs-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 24px;background:#fff;border-bottom:3px solid #A51F2B}
+.hp-docs-head img{height:45px;width:auto}
+.hp-docs-head div{flex:1;min-width:200px;color:#263238}.hp-docs-head b{display:block;color:#A51F2B;letter-spacing:.04em}.hp-docs-head span{font-size:.85rem;color:#5B6870}
+.hp-docs-head a{color:#A51F2B;font-weight:600}
+.swagger-ui .topbar{display:none}
+.swagger-ui .info .title{color:#263238}
+.swagger-ui .btn.authorize{color:#A51F2B;border-color:#A51F2B}.swagger-ui .btn.authorize svg{fill:#A51F2B}
+.swagger-ui .opblock-tag{border-bottom-color:#DDE1E6}
+.hp-docs-head a:focus-visible,.swagger-ui button:focus-visible,.swagger-ui a:focus-visible,.swagger-ui input:focus-visible,.swagger-ui select:focus-visible,.swagger-ui textarea:focus-visible{outline:3px solid #263238;outline-offset:2px}

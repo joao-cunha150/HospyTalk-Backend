@@ -1,0 +1,27 @@
+# Blueprint do Render (plano gratuito) para o BACKEND do HospyTalk: New > Blueprint, apontando para este repositório.
+# O frontend fica em outro repositório (HospyTalk-Frontend), publicado como Static Site.
+# ATENÇÃO: o disco do plano gratuito é EFÊMERO. Ao reiniciar, dormir ou fazer novo deploy, data.json é apagado e recriado
+# com os dados fictícios de demonstração (as avaliações coletadas na instância são perdidas). Serve para a apresentação.
+services:
+  - type: web
+    name: hospytalk-backend
+    runtime: node
+    plan: free
+    buildCommand: npm install   # não há dependências; o comando apenas confirma o ambiente
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: SERVE_FRONTEND     # este repositório é só a API
+        value: "0"
+      - key: TRUST_PROXY        # o Render fica atrás de proxy: o limitador de tentativas precisa ver o IP real
+        value: "1"
+      - key: JWT_SECRET         # gerado pelo Render e mantido entre deploys
+        generateValue: true
+      - key: SEED_PASSWORD      # senha da demonstração: o Render pergunta o valor na criação (não fica no repositório)
+        sync: false
+      - key: CORS_ORIGINS       # endereço do frontend publicado, ex.: https://hospytalk-frontend.onrender.com
+        sync: false
+      - key: FRONTEND_URL       # mesmo endereço do frontend (link "Voltar ao sistema" do Swagger)
+        sync: false
